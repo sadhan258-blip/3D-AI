@@ -1,0 +1,2178 @@
+```html
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#060b19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>মোবাইল মেমোরি ফ্রেন্ড • 3D AI Brain</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js (3D Neural Brain & Animated Avatar Face) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Bengali & Clean UI Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            void: '#050914',
+            cyber: {
+              cyan: '#22d3ee',
+              purple: '#a855f7',
+              indigo: '#6366f1',
+              card: '#0c152b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: radial-gradient(circle at 50% 0%, #0e1b3d 0%, #050914 68%);
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(34, 211, 238, 0.3);
+      border-radius: 9999px;
+    }
+    .glass-panel {
+      background: rgba(13, 23, 46, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+    }
+    .neon-glow {
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.2), inset 0 0 18px rgba(168, 85, 247, 0.12);
+    }
+    @keyframes micPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); }
+      70% { transform: scale(1.07); box-shadow: 0 0 0 14px rgba(244, 63, 94, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+    .mic-active {
+      animation: micPulse 1.35s infinite;
+    }
+    #brainCanvasContainer canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full flex items-center justify-center sm:p-4">
+
+  <!-- মূল মোবাইল অ্যাপ শেল -->
+  <div id="appShell" class="w-full max-w-md h-screen sm:h-[880px] sm:max-h-[94vh] bg-[#060b19] sm:rounded-[2.25rem] sm:border-[4px] sm:border-cyan-500/25 sm:shadow-[0_0_50px_rgba(34,211,238,0.18)] flex flex-col overflow-hidden relative">
+
+    <!-- টপ নেভিগেশন ও লাইভ স্ট্যাটাস হেডার -->
+    <header class="px-4 py-3 bg-gradient-to-r from-[#091229] via-[#0e1938] to-[#16133a] border-b border-cyan-500/20 flex items-center justify-between gap-2 shrink-0 z-20">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-cyan-500/25 to-purple-500/25 border border-cyan-400/40 flex items-center justify-center text-lg shrink-0 shadow-[0_0_15px_rgba(34,211,238,0.3)]">
+          🧠
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-bold text-white tracking-tight truncate">মোবাইল মেমোরি ফ্রেন্ড</h1>
+            <span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">3D AI</span>
+          </div>
+          <p id="headerStatusSub" class="text-[11px] text-cyan-200/75 truncate">অফলাইন + অনলাইন স্মার্ট ব্রেইন</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- লাইভ অনলাইন/অফলাইন ব্যাজ -->
+        <span id="networkBadge" class="px-2 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+          <span id="networkDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span id="networkLabel">অনলাইন</span>
+        </span>
+
+        <!-- ভয়েস স্পিকার টগল -->
+        <button id="btnToggleTTS" type="button" title="ভয়েস উত্তর চালু/বন্ধ" aria-label="ভয়েস উত্তর চালু বা বন্ধ করুন"
+          class="hidden p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-cyan-300 border border-cyan-500/25 text-xs active:scale-95 transition">
+          🔊
+        </button>
+
+        <!-- লক বাটন -->
+        <button id="btnLockApp" type="button" title="অ্যাপ লক করুন" aria-label="অ্যাপ লক করুন"
+          class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-400/30 text-[11px] font-bold items-center gap-1 active:scale-95 transition">
+          <span>🔒</span>
+          <span>লক</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ইন্টারেক্টিভ থ্রিডি এআই ব্রেইন ও এক্সপ্রেসিভ অ্যাভাটার ক্যানভাস (সব স্ক্রিনের উপরে জীবন্ত থাকে) -->
+    <section class="relative w-full h-44 sm:h-48 shrink-0 bg-gradient-to-b from-[#08122b] via-[#070f24] to-[#060b19] border-b border-cyan-500/15 overflow-hidden">
+      <!-- সার্কিট ব্যাকগ্রাউন্ড গ্লো -->
+      <div class="absolute inset-0 pointer-events-none opacity-35"
+        style="background-image: radial-gradient(circle at 50% 50%, rgba(34,211,238,0.22), transparent 65%), linear-gradient(to right, rgba(56,189,248,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(168,85,247,0.06) 1px, transparent 1px); background-size: 100% 100%, 24px 24px, 24px 24px;">
+      </div>
+
+      <!-- Three.js ক্যানভাস ধারক -->
+      <div id="brainCanvasContainer" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+      <!-- ব্রেইন স্টেট পিল ও ইন্টারেকশন হিন্ট -->
+      <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between pointer-events-none">
+        <span id="brainMoodBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold glass-panel text-cyan-200 flex items-center gap-1.5 shadow">
+          <span id="brainMoodDot" class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+          <span id="brainMoodText">প্রস্তুত আছি বন্ধু • ঘুরিয়ে দেখুন</span>
+        </span>
+        <span id="memoryPillCount" class="px-2.5 py-1 rounded-full text-[10px] font-bold glass-panel text-purple-200">
+          মেমোরি: ০টি
+        </span>
+      </div>
+    </section>
+
+    <!-- ১. পাসওয়ার্ড লক ও সেটআপ স্ক্রিন -->
+    <section id="lockScreen" class="flex-1 flex flex-col justify-center px-5 py-4 overflow-y-auto">
+      <div class="glass-panel neon-glow rounded-3xl p-5 space-y-4">
+        <div class="text-center space-y-1">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-tr from-cyan-500/20 to-purple-500/25 border border-cyan-400/40 flex items-center justify-center text-xl">
+            🔐
+          </div>
+          <h2 id="lockHeading" class="text-lg font-bold text-white">পাসওয়ার্ড সেট করুন</h2>
+          <p id="lockSubtext" class="text-xs text-slate-300 leading-relaxed">
+            আপনার ব্যক্তিগত মেমোরি, ভয়েস ও বানানো কোড সুরক্ষিত রাখতে পাসওয়ার্ড দিন।
+          </p>
+        </div>
+
+        <!-- ৩ বার ভুল হলে লকআউট সতর্কতা -->
+        <div id="lockoutBox" class="hidden p-3.5 rounded-2xl bg-rose-950/70 border border-rose-500/40 text-rose-200 text-xs space-y-2">
+          <p class="font-bold text-rose-300">⚠️ ৩ বার ভুল পাসওয়ার্ড দেওয়া হয়েছে!</p>
+          <p id="lockoutCountdownText">নিরাপত্তার জন্য সাময়িকভাবে লক করা হয়েছে।</p>
+          <button id="btnResetFromLockout" type="button"
+            class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold transition">
+            পাসওয়ার্ড রিসেট করুন
+          </button>
+        </div>
+
+        <form id="authForm" class="space-y-3">
+          <div>
+            <label for="passInput" class="block text-xs font-semibold text-cyan-200 mb-1">পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর)</label>
+            <input id="passInput" type="password" autocomplete="current-password" placeholder="যেমন: 1234 বা গোপনকোড"
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900/90 border border-cyan-500/30 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 outline-none text-sm text-white placeholder-slate-500 transition" />
+          </div>
+
+          <div id="confirmPassGroup" class="hidden">
+            <label for="confirmPassInput" class="block text-xs font-semibold text-cyan-200 mb-1">পাসওয়ার্ড নিশ্চিত করুন</label>
+            <input id="confirmPassInput" type="password" autocomplete="new-password" placeholder="আবার একই পাসওয়ার্ড লিখুন"
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900/90 border border-cyan-500/30 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 outline-none text-sm text-white placeholder-slate-500 transition" />
+          </div>
+
+          <p id="authErrorMsg" class="hidden text-xs text-rose-300 bg-rose-950/60 border border-rose-500/30 px-3 py-2 rounded-xl"></p>
+
+          <button id="authSubmitBtn" type="submit"
+            class="w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-[0_0_20px_rgba(34,211,238,0.35)] transition">
+            পাসওয়ার্ড সেভ করে প্রবেশ করুন
+          </button>
+        </form>
+
+        <div id="lockFooterRow" class="hidden pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+          <span id="attemptsStatusText">বাকি চেষ্টা: ৩ বার</span>
+          <button id="btnResetPassword" type="button" class="text-cyan-400 hover:underline font-semibold">
+            পাসওয়ার্ড ভুলে গেছেন?
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ২. মূল আনলকড অ্যাপ ইন্টারফেস -->
+    <main id="mainInterface" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden">
+
+      <!-- স্ক্রলযোগ্য কন্টেন্ট এরিয়া -->
+      <div id="contentScroll" class="flex-1 min-h-0 overflow-y-auto px-3.5 py-3 space-y-3">
+
+        <!-- ট্যাব ১: চ্যাট ও জেনারেটিভ ব্রেইন -->
+        <section id="viewChat" class="space-y-3">
+          <!-- কুইক অ্যাকশন চিপস -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+            <button type="button" data-quick="বানাও: সুন্দর একটি মোবাইল ক্যালকুলেটর অ্যাপ"
+              class="quick-chip shrink-0 px-2.5 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/30 text-[11px] font-semibold text-purple-200 transition">
+              ✨ ক্যালকুলেটর বানাও
+            </button>
+            <button type="button" data-quick="বানাও: প্রতিদিনের পড়াশোনা ও কাজের রুটিন প্ল্যান"
+              class="quick-chip shrink-0 px-2.5 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 text-[11px] font-semibold text-cyan-200 transition">
+              📅 ডেইলি প্ল্যান বানাও
+            </button>
+            <button type="button" data-quick="বানাও: পাইথন দিয়ে পাসওয়ার্ড জেনারেটর কোড"
+              class="quick-chip shrink-0 px-2.5 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-[11px] font-semibold text-indigo-200 transition">
+              🐍 পাইথন কোড বানাও
+            </button>
+          </div>
+
+          <!-- চ্যাট মেসেজ ফিড -->
+          <div id="chatFeed" class="space-y-3"></div>
+        </section>
+
+        <!-- ট্যাব ২: সংরক্ষিত মেমোরি ও ক্রিয়েশন ভল্ট -->
+        <section id="viewVault" class="hidden space-y-3">
+          <div class="glass-panel rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-white">মেমোরি ও ক্রিয়েশন ভল্ট</h2>
+                <p id="vaultStatsText" class="text-[11px] text-cyan-200/75">মোট ০টি তথ্য সংরক্ষিত</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btnExportBackup" type="button"
+                  class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/25 text-[11px] font-bold transition">
+                  ব্যাকআপ
+                </button>
+                <button id="btnVaultAddTeach" type="button"
+                  class="px-2.5 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-[11px] font-extrabold transition">
+                  + শিখাও
+                </button>
+              </div>
+            </div>
+            <input id="vaultSearchInput" type="text" placeholder="মেমোরি বা বানানো কোড খুঁজুন..."
+              class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyan-400 outline-none text-xs text-white placeholder-slate-500" />
+          </div>
+
+          <div id="vaultList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ট্যাব ৩: সেটিংস, ভয়েস ও PWA ইনস্টল গাইড -->
+        <section id="viewSettings" class="hidden space-y-3">
+          <!-- অনলাইন/অফলাইন ও ভয়েস সেটিংস -->
+          <div class="glass-panel rounded-2xl p-4 space-y-3">
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <span>⚡</span>
+              <span>ব্রেইন ও ভয়েস কন্ট্রোল</span>
+            </h2>
+
+            <div class="flex items-center justify-between gap-2 py-1">
+              <div>
+                <p class="text-xs font-semibold text-slate-200">অটো-ইন্টারনেট লার্নিং</p>
+                <p class="text-[11px] text-slate-400">অনলাইনে থাকলে অজানা তথ্য উইকিপিডিয়া থেকে শিখবে</p>
+              </div>
+              <button id="btnToggleAutoWeb" type="button"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition">
+                চালু
+              </button>
+            </div>
+
+            <div class="pt-2 border-t border-slate-800 space-y-2">
+              <p class="text-xs font-semibold text-slate-200">ভয়েস ইনপুট ভাষা</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btnSetLangBn" type="button"
+                  class="py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition">
+                  বাংলা (bn-BD)
+                </button>
+                <button id="btnSetLangEn" type="button"
+                  class="py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 transition">
+                  English (en-US)
+                </button>
+              </div>
+              <p id="speechCapStatus" class="text-[11px] text-cyan-300/80"></p>
+            </div>
+          </div>
+
+          <!-- পাসওয়ার্ড পরিবর্তন -->
+          <div class="glass-panel rounded-2xl p-4 space-y-2.5">
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <span>🛡️</span>
+              <span>পাসওয়ার্ড পরিবর্তন</span>
+            </h2>
+            <form id="updatePassForm" class="space-y-2">
+              <input id="newPassField" type="password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর)"
+                class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyan-400 outline-none text-xs text-white" />
+              <input id="confirmNewPassField" type="password" placeholder="নতুন পাসওয়ার্ড নিশ্চিত করুন"
+                class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyan-400 outline-none text-xs text-white" />
+              <p id="updatePassMsg" class="hidden text-xs px-3 py-1.5 rounded-xl"></p>
+              <button type="submit"
+                class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+                পাসওয়ার্ড আপডেট করুন
+              </button>
+            </form>
+          </div>
+
+          <!-- ডেটা রিসেট -->
+          <div class="glass-panel rounded-2xl p-4 border-rose-500/25 space-y-2">
+            <h2 class="text-sm font-bold text-rose-300">নিরাপত্তা ও ডেটা রিসেট</h2>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnClearChatHistory" type="button"
+                class="py-2 px-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/30 text-xs font-bold transition">
+                চ্যাট মুছুন
+              </button>
+              <button id="btnFactoryReset" type="button"
+                class="py-2 px-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/30 text-xs font-bold transition">
+                সব রিসেট করুন
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- লাইভ ভয়েস অ্যাক্টিভিটি ব্যানার -->
+      <div id="liveVoiceBar" class="hidden px-3.5 py-2 bg-gradient-to-r from-rose-900/90 to-indigo-900/90 border-t border-rose-400/30 text-white text-xs flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-400 animate-ping shrink-0"></span>
+          <span id="liveVoiceText" class="truncate">শুনছি... বাংলায় বা ইংরেজিতে বলুন</span>
+        </div>
+        <button id="btnAbortVoice" type="button" class="px-2 py-0.5 rounded-lg bg-white/15 text-[11px] font-bold shrink-0">
+          থামুন
+        </button>
+      </div>
+
+      <!-- চ্যাট ইনপুট বার -->
+      <div id="composerBar" class="px-3 py-2.5 bg-[#091229] border-t border-cyan-500/20 shrink-0">
+        <form id="chatForm" class="flex items-center gap-1.5">
+          <button id="btnMicMain" type="button" title="ভয়েস ইনপুট" aria-label="কথা বলুন"
+            class="w-10 h-10 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-400/35 flex items-center justify-center text-base shrink-0 active:scale-95 transition">
+            🎤
+          </button>
+          <input id="chatInput" type="text" autocomplete="off" placeholder="প্রশ্ন করুন, 'শিখাও: ...' বা 'বানাও: ...'"
+            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-slate-900/95 border border-slate-700 focus:border-cyan-400 outline-none text-sm text-white placeholder-slate-500 transition" />
+          <button type="submit" aria-label="পাঠান"
+            class="px-3.5 h-10 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 active:scale-95 text-slate-950 text-xs font-extrabold shrink-0 transition">
+            পাঠান
+          </button>
+        </form>
+      </div>
+
+      <!-- বটম মোবাইল নেভিগেশন বার (শিখাও, বানাও, ভয়েস, মেমোরি, সেটিংস) -->
+      <nav aria-label="মূল মেনু" class="bg-[#060c1d] border-t border-cyan-500/20 px-1.5 py-1.5 grid grid-cols-5 gap-1 shrink-0 z-20">
+        <button type="button" data-nav="chat"
+          class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-cyan-500/15 text-cyan-300 font-bold text-[10px] transition">
+          <span class="text-base leading-none mb-0.5">💬</span>
+          <span>চ্যাট</span>
+        </button>
+        <button type="button" id="btnNavTeach"
+          class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-300 hover:bg-slate-800/80 font-semibold text-[10px] transition">
+          <span class="text-base leading-none mb-0.5">💡</span>
+          <span>শিখাও</span>
+        </button>
+        <button type="button" id="btnNavBuild"
+          class="flex flex-col items-center justify-center py-1.5 rounded-xl text-purple-300 hover:bg-purple-500/15 font-semibold text-[10px] transition">
+          <span class="text-base leading-none mb-0.5">🛠️</span>
+          <span>বানাও</span>
+        </button>
+        <button type="button" data-nav="vault"
+          class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-300 hover:bg-slate-800/80 font-semibold text-[10px] transition">
+          <span class="text-base leading-none mb-0.5">🗂️</span>
+          <span>মেমোরি</span>
+        </button>
+        <button type="button" data-nav="settings"
+          class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-300 hover:bg-slate-800/80 font-semibold text-[10px] transition">
+          <span class="text-base leading-none mb-0.5">⚙️</span>
+          <span>সেটিংস</span>
+        </button>
+      </nav>
+    </main>
+
+    <!-- মডাল ১: "শিখাও" (Teach Memory Modal) -->
+    <div id="teachModal" class="hidden fixed inset-0 sm:absolute z-30 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full glass-panel rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5 max-h-[88vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-9 h-9 rounded-2xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 flex items-center justify-center text-lg">💡</span>
+            <div>
+              <h3 class="text-base font-bold text-white">নতুন তথ্য শিখাও</h3>
+              <p class="text-[11px] text-slate-400">অফলাইনে মোবাইলের মেমোরিতে স্থায়ীভাবে জমা থাকবে</p>
+            </div>
+          </div>
+          <button type="button" id="btnCloseTeach" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-xs font-bold">✕</button>
+        </div>
+
+        <form id="teachForm" class="space-y-3">
+          <div>
+            <label for="teachTopic" class="block text-xs font-semibold text-cyan-200 mb-1">বিষয় (Topic)</label>
+            <input id="teachTopic" type="text" placeholder="যেমন: জরুরি তথ্য, পাসওয়ার্ড নোট, রেসিপি, পড়াশোনা"
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 focus:border-cyan-400 outline-none text-sm text-white" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="teachContent" class="block text-xs font-semibold text-cyan-200">তথ্য (Content)</label>
+              <button type="button" id="btnVoiceTeach" class="text-[11px] font-bold text-cyan-400 hover:underline flex items-center gap-1">
+                <span>🎤</span>
+                <span>মুখে বলুন</span>
+              </button>
+            </div>
+            <textarea id="teachContent" rows="4" placeholder="যা মনে রাখতে চান তা লিখুন বা মুখে বলুন..."
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 focus:border-cyan-400 outline-none text-sm text-white resize-none"></textarea>
+          </div>
+          <p id="teachAlert" class="hidden text-xs px-3 py-2 rounded-xl"></p>
+          <div class="flex gap-2">
+            <button type="button" id="btnCancelTeach" class="flex-1 py-2.5 rounded-2xl bg-slate-800 text-slate-300 text-xs font-bold">বাতিল</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold">মেমোরিতে সেভ</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- মডাল ২: "বানাও" (Generative Code / Plan / Note Builder Modal) -->
+    <div id="buildModal" class="hidden fixed inset-0 sm:absolute z-30 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full glass-panel rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5 max-h-[88vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-9 h-9 rounded-2xl bg-purple-500/20 text-purple-300 border border-purple-400/30 flex items-center justify-center text-lg">🛠️</span>
+            <div>
+              <h3 class="text-base font-bold text-white">ব্রেইন দিয়ে কিছু বানাও</h3>
+              <p class="text-[11px] text-slate-400">অফলাইনেই ওয়েব কোড, পাইথন স্ক্রিপ্ট, প্ল্যান বা নোট বানাবে</p>
+            </div>
+          </div>
+          <button type="button" id="btnCloseBuild" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-xs font-bold">✕</button>
+        </div>
+
+        <form id="buildForm" class="space-y-3">
+          <div>
+            <label for="buildCategory" class="block text-xs font-semibold text-purple-200 mb-1">কী বানাতে চান?</label>
+            <select id="buildCategory"
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 focus:border-purple-400 outline-none text-sm text-white">
+              <option value="auto">স্মার্ট অটো-ডিটেক্ট (লেখা অনুযায়ী নিজে বুঝবে)</option>
+              <option value="html">ওয়েব অ্যাপ / HTML-CSS-JS কোড</option>
+              <option value="python">পাইথন (Python) প্রোগ্রাম কোড</option>
+              <option value="plan">ডেইলি রুটিন / প্রজেক্ট প্ল্যান ও চেকলিস্ট</option>
+              <option value="note">গোছানো বাংলা নোট / সারাংশ</option>
+            </select>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="buildPrompt" class="block text-xs font-semibold text-purple-200">বিবরণ লিখুন বা বলুন</label>
+              <button type="button" id="btnVoiceBuild" class="text-[11px] font-bold text-purple-300 hover:underline flex items-center gap-1">
+                <span>🎤</span>
+                <span>মুখে বলুন</span>
+              </button>
+            </div>
+            <textarea id="buildPrompt" rows="3" placeholder="যেমন: একটি টু-ডু লিস্ট ওয়েব অ্যাপ বানাও অথবা পরীক্ষার প্রস্তুতির প্ল্যান বানাও..."
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 focus:border-purple-400 outline-none text-sm text-white resize-none"></textarea>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="btnCancelBuild" class="flex-1 py-2.5 rounded-2xl bg-slate-800 text-slate-300 text-xs font-bold">বাতিল</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-xs font-extrabold">
+              এখনই বানাও ✨
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- কাস্টম অ্যালার্ট / কনফার্ম ডায়ালগ -->
+    <div id="customDialog" class="hidden fixed inset-0 sm:absolute z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-xs glass-panel rounded-3xl p-5 space-y-3">
+        <h3 id="dialogTitle" class="text-base font-bold text-white">বার্তা</h3>
+        <p id="dialogBody" class="text-xs text-slate-300 leading-relaxed"></p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="dialogCancel" type="button" class="hidden px-3.5 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">না</button>
+          <button id="dialogConfirm" type="button" class="px-4 py-2 rounded-xl bg-cyan-500 text-xs font-extrabold text-slate-950">ঠিক আছে</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * ১. PWA MANIFEST & OFFLINE SERVICE WORKER (GitHub Pages ও মোবাইল ইনস্টল সাপোর্ট)
+     * ============================================================================
+     */
+    (function setupPWA() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#060b19"/><circle cx="96" cy="96" r="62" fill="none" stroke="#22d3ee" stroke-width="8"/><circle cx="76" cy="88" r="9" fill="#22d3ee"/><circle cx="116" cy="88" r="9" fill="#a855f7"/><path d="M72 118 Q96 138 120 118" fill="none" stroke="#22d3ee" stroke-width="8" stroke-linecap="round"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+        const manifestObj = {
+          name: 'মোবাইল মেমোরি ফ্রেন্ড (3D AI Brain)',
+          short_name: 'মেমোরি ফ্রেন্ড',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#050914',
+          theme_color: '#060b19',
+          description: 'অফলাইন ও অনলাইন থ্রিডি এআই ব্রেইন ও ব্যক্তিগত মেমোরি সহকারী',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'memory-friend-3d-v1';
+            self.addEventListener('install', (e) => {
+              self.skipWaiting();
+              e.waitUntil(
+                caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {}))
+              );
+            });
+            self.addEventListener('activate', (e) => {
+              e.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                caches.match(e.request).then((cached) => {
+                  const networkFetch = fetch(e.request).then((res) => {
+                    if (res && res.status === 200 && e.request.url.startsWith(self.location.origin)) {
+                      const copy = res.clone();
+                      caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
+                    }
+                    return res;
+                  }).catch(() => cached);
+                  return cached || networkFetch;
+                })
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (err) {
+        console.warn('PWA setup notice:', err);
+      }
+    })();
+
+    /**
+     * ============================================================================
+     * ২. থ্রিডি (Three.js) অ্যানিমেটেড নিউরাল ব্রেইন ও এক্সপ্রেসিভ অ্যাভাটার ফেস
+     * ============================================================================
+     */
+    const Brain3DEngine = (() => {
+      let scene, camera, renderer, rootGroup, brainWire, brainCore, particlesMesh;
+      let leftEye, rightEye, mouthMesh, haloRing;
+      let stateMode = 'idle'; // 'idle' | 'listening' | 'thinking' | 'speaking'
+      let isDragging = false;
+      let prevPointer = { x: 0, y: 0 };
+      let targetRot = { x: 0.08, y: 0 };
+      let clock = null;
+      let fallbackCanvasCtx = null;
+
+      function init(container) {
+        if (!container) return;
+
+        // Three.js লোড না হলে অফলাইন ফলব্যাক ক্যানভাস ব্রেইন
+        if (typeof THREE === 'undefined') {
+          initFallback2D(container);
+          return;
+        }
+
+        try {
+          clock = new THREE.Clock();
+          scene = new THREE.Scene();
+
+          const width = container.clientWidth || 360;
+          const height = container.clientHeight || 180;
+          camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+          camera.position.set(0, 0.05, 4.3);
+
+          renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+          renderer.setSize(width, height);
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          container.innerHTML = '';
+          container.appendChild(renderer.domElement);
+
+          // লাইটিং
+          const ambientLight = new THREE.AmbientLight(0x88ccff, 0.85);
+          scene.add(ambientLight);
+
+          const cyanLight = new THREE.PointLight(0x22d3ee, 2.2, 12);
+          cyanLight.position.set(-2.5, 1.8, 3);
+          scene.add(cyanLight);
+
+          const purpleLight = new THREE.PointLight(0xa855f7, 2.2, 12);
+          purpleLight.position.set(2.5, -1.2, 3);
+          scene.add(purpleLight);
+
+          rootGroup = new THREE.Group();
+          scene.add(rootGroup);
+
+          // ১. গ্লোয়িং থ্রিডি নিউরাল ব্রেইন আউটার ওয়্যারফ্রেম (দুই হেমিস্ফিয়ার শেপ)
+          const brainGeo = new THREE.IcosahedronGeometry(1.18, 2);
+          const posAttr = brainGeo.attributes.position;
+          for (let i = 0; i < posAttr.count; i++) {
+            let x = posAttr.getX(i);
+            let y = posAttr.getY(i);
+            let z = posAttr.getZ(i);
+            // মস্তিষ্কের মতো চওড়া ও মাঝখানে হালকা খাঁজ
+            x *= 1.24;
+            y *= 0.94;
+            z *= 1.05;
+            const furrow = Math.exp(-Math.pow(x * 4.2, 2)) * 0.16;
+            y -= furrow * (y > 0 ? 1 : 0.3);
+            const ripple = Math.sin(x * 6 + y * 5) * Math.cos(z * 6) * 0.045;
+            posAttr.setXYZ(i, x + ripple, y + ripple, z + ripple);
+          }
+          brainGeo.computeVertexNormals();
+
+          const wireMat = new THREE.MeshBasicMaterial({
+            color: 0x22d3ee,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.36,
+          });
+          brainWire = new THREE.Mesh(brainGeo, wireMat);
+          rootGroup.add(brainWire);
+
+          // ২. ভেতরের ট্রান্সলুসেন্ট নিউরাল কোর
+          const coreMat = new THREE.MeshPhongMaterial({
+            color: 0x1e1b4b,
+            emissive: 0x3b0764,
+            emissiveIntensity: 0.75,
+            shininess: 90,
+            transparent: true,
+            opacity: 0.72,
+          });
+          brainCore = new THREE.Mesh(brainGeo, coreMat);
+          brainCore.scale.set(0.94, 0.94, 0.94);
+          rootGroup.add(brainCore);
+
+          // ৩. এক্সপ্রেসিভ থ্রিডি ফ্রেন্ডলি ফেস (চোখ ও হাসিমুখ)
+          const faceGroup = new THREE.Group();
+          faceGroup.position.set(0, -0.02, 1.12);
+          rootGroup.add(faceGroup);
+
+          const eyeGeo = new THREE.SphereGeometry(0.145, 20, 20);
+          const eyeMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9 });
+
+          leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+          leftEye.position.set(-0.36, 0.14, 0.05);
+          leftEye.scale.set(1, 1.15, 0.6);
+          faceGroup.add(leftEye);
+
+          rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+          rightEye.position.set(0.36, 0.14, 0.05);
+          rightEye.scale.set(1, 1.15, 0.6);
+          faceGroup.add(rightEye);
+
+          // মিষ্টি হাসিমুখ (Torus arc)
+          const mouthGeo = new THREE.TorusGeometry(0.22, 0.036, 12, 32, Math.PI);
+          const mouthMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+          mouthMesh = new THREE.Mesh(mouthGeo, mouthMat);
+          mouthMesh.rotation.z = Math.PI;
+          mouthMesh.position.set(0, -0.14, 0.08);
+          faceGroup.add(mouthMesh);
+
+          // ৪. চারপাশে ঘূর্ণায়মান নিউরাল রিং ও পার্টিকেলস
+          const ringGeo = new THREE.TorusGeometry(1.62, 0.015, 10, 80);
+          const ringMat = new THREE.MeshBasicMaterial({
+            color: 0xa855f7,
+            transparent: true,
+            opacity: 0.45,
+          });
+          haloRing = new THREE.Mesh(ringGeo, ringMat);
+          haloRing.rotation.x = Math.PI / 2.4;
+          rootGroup.add(haloRing);
+
+          const particleCount = 130;
+          const pPositions = new Float32Array(particleCount * 3);
+          const pColors = new Float32Array(particleCount * 3);
+          const c1 = new THREE.Color(0x22d3ee);
+          const c2 = new THREE.Color(0xc084fc);
+
+          for (let i = 0; i < particleCount; i++) {
+            const r = 1.45 + Math.random() * 1.15;
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos(2 * Math.random() - 1);
+            pPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+            pPositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.75;
+            pPositions[i * 3 + 2] = r * Math.cos(phi);
+
+            const mixed = i % 2 === 0 ? c1 : c2;
+            pColors[i * 3] = mixed.r;
+            pColors[i * 3 + 1] = mixed.g;
+            pColors[i * 3 + 2] = mixed.b;
+          }
+
+          const pGeo = new THREE.BufferGeometry();
+          pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+          pGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+
+          const pMat = new THREE.PointsMaterial({
+            size: 0.055,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.85,
+          });
+          particlesMesh = new THREE.Points(pGeo, pMat);
+          scene.add(particlesMesh);
+
+          // মাউস ও টাচ ড্র্যাগ দিয়ে থ্রিডি মডেল ঘোরানোর সুবিধা
+          const domEl = renderer.domElement;
+          const onDown = (clientX, clientY) => {
+            isDragging = true;
+            prevPointer = { x: clientX, y: clientY };
+          };
+          const onMove = (clientX, clientY) => {
+            if (!isDragging) return;
+            const dx = clientX - prevPointer.x;
+            const dy = clientY - prevPointer.y;
+            targetRot.y += dx * 0.01;
+            targetRot.x = Math.max(-0.55, Math.min(0.55, targetRot.x + dy * 0.008));
+            prevPointer = { x: clientX, y: clientY };
+          };
+          const onUp = () => {
+            isDragging = false;
+          };
+
+          domEl.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+          window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+          window.addEventListener('mouseup', onUp);
+
+          domEl.addEventListener('touchstart', (e) => {
+            if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY);
+          }, { passive: true });
+          domEl.addEventListener('touchmove', (e) => {
+            if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+          }, { passive: true });
+          domEl.addEventListener('touchend', onUp);
+
+          window.addEventListener('resize', () => {
+            if (!container || !renderer || !camera) return;
+            const w = container.clientWidth || 360;
+            const h = container.clientHeight || 180;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+          });
+
+          animate();
+        } catch (err) {
+          console.warn('WebGL fallback triggered:', err);
+          initFallback2D(container);
+        }
+      }
+
+      function initFallback2D(container) {
+        const canvas = document.createElement('canvas');
+        container.innerHTML = '';
+        container.appendChild(canvas);
+        fallbackCanvasCtx = canvas.getContext('2d');
+
+        const draw2D = (t) => {
+          const w = (canvas.width = container.clientWidth || 360);
+          const h = (canvas.height = container.clientHeight || 180);
+          const ctx = fallbackCanvasCtx;
+          ctx.clearRect(0, 0, w, h);
+
+          const cx = w / 2;
+          const cy = h / 2 + Math.sin(t * 0.003) * 4;
+          const pulse = 1 + Math.sin(t * 0.005) * 0.04;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(pulse, pulse);
+
+          // গ্লোয়িং ব্রেইন আউটলাইন
+          const grad = ctx.createLinearGradient(-65, -45, 65, 45);
+          grad.addColorStop(0, '#22d3ee');
+          grad.addColorStop(1, '#a855f7');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 62, 46, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // চোখ ও মুখ
+          ctx.fillStyle = stateMode === 'listening' ? '#fb7185' : '#67e8f9';
+          ctx.beginPath();
+          ctx.arc(-22, -6, 7, 0, Math.PI * 2);
+          ctx.arc(22, -6, 7, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          const mouthOpen = stateMode === 'speaking' ? Math.abs(Math.sin(t * 0.02)) * 8 + 4 : 10;
+          ctx.arc(0, 10, 14, 0.15 * Math.PI, 0.85 * Math.PI);
+          if (stateMode === 'speaking') {
+            ctx.ellipse(0, 14, 10, mouthOpen * 0.5, 0, 0, Math.PI * 2);
+          }
+          ctx.stroke();
+
+          ctx.restore();
+          requestAnimationFrame(draw2D);
+        };
+        requestAnimationFrame(draw2D);
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!renderer || !scene || !camera) return;
+
+        const elapsed = clock.getElapsedTime();
+
+        // স্টেট অনুযায়ী রং ও অ্যানিমেশন পরিবর্তন
+        if (stateMode === 'listening') {
+          brainWire.material.color.setHex(0xf43f5e);
+          leftEye.material.color.setHex(0xfda4af);
+          rightEye.material.color.setHex(0xfda4af);
+          haloRing.rotation.z += 0.035;
+        } else if (stateMode === 'thinking') {
+          brainWire.material.color.setHex(0xc084fc);
+          leftEye.material.color.setHex(0xe879f9);
+          rightEye.material.color.setHex(0xe879f9);
+          haloRing.rotation.z -= 0.045;
+        } else if (stateMode === 'speaking') {
+          brainWire.material.color.setHex(0x34d399);
+          leftEye.material.color.setHex(0x6ee7b7);
+          rightEye.material.color.setHex(0x6ee7b7);
+          haloRing.rotation.z += 0.025;
+        } else {
+          brainWire.material.color.setHex(0x22d3ee);
+          leftEye.material.color.setHex(0x67e8f9);
+          rightEye.material.color.setHex(0x67e8f9);
+          haloRing.rotation.z += 0.01;
+        }
+
+        // ভাসমান ব্রেইন মোশন ও পালস
+        rootGroup.position.y = Math.sin(elapsed * 2.1) * 0.06;
+        const beat = 1 + Math.sin(elapsed * (stateMode === 'thinking' ? 7 : 3)) * 0.025;
+        brainWire.scale.set(beat, beat, beat);
+
+        if (!isDragging) {
+          targetRot.y = Math.sin(elapsed * 0.75) * 0.24;
+          targetRot.x = 0.06 + Math.cos(elapsed * 0.6) * 0.05;
+        }
+        rootGroup.rotation.y += (targetRot.y - rootGroup.rotation.y) * 0.08;
+        rootGroup.rotation.x += (targetRot.x - rootGroup.rotation.x) * 0.08;
+
+        // চোখের পলক (Blink)
+        const blinkCycle = elapsed % 4.2;
+        const eyeScaleY = blinkCycle > 4.02 ? 0.12 : 1.15;
+        leftEye.scale.y += (eyeScaleY - leftEye.scale.y) * 0.35;
+        rightEye.scale.y += (eyeScaleY - rightEye.scale.y) * 0.35;
+
+        // কথা বলার সময় মুখের নড়াচড়া
+        if (stateMode === 'speaking') {
+          const talkWave = 0.7 + Math.abs(Math.sin(elapsed * 16)) * 0.9;
+          mouthMesh.scale.set(1.05, talkWave, 1);
+        } else if (stateMode === 'listening') {
+          mouthMesh.scale.set(0.85, 1.25, 1);
+        } else {
+          mouthMesh.scale.set(1, 1, 1);
+        }
+
+        particlesMesh.rotation.y += 0.003;
+        particlesMesh.rotation.x += 0.001;
+
+        renderer.render(scene, camera);
+      }
+
+      function setState(mode, labelText) {
+        stateMode = mode;
+        const moodTextEl = document.getElementById('brainMoodText');
+        const moodDotEl = document.getElementById('brainMoodDot');
+        if (moodTextEl && labelText) {
+          moodTextEl.textContent = labelText;
+        }
+        if (moodDotEl) {
+          const colors = {
+            idle: 'bg-cyan-400',
+            listening: 'bg-rose-400',
+            thinking: 'bg-purple-400',
+            speaking: 'bg-emerald-400',
+          };
+          moodDotEl.className = `w-2 h-2 rounded-full animate-pulse ${colors[mode] || 'bg-cyan-400'}`;
+        }
+      }
+
+      return { init, setState };
+    })();
+
+    /**
+     * ============================================================================
+     * ৩. লোকাল স্টোরেজ ও ক্রিপ্টো সিকিউরিটি (SHA-256 + Random Salt)
+     * ============================================================================
+     */
+    const KEYS = {
+      AUTH: 'mf3d_auth_v1',
+      MEMORIES: 'mf3d_memories_v1',
+      CHATS: 'mf3d_chats_v1',
+      PREFS: 'mf3d_prefs_v1',
+      LOCKOUT: 'mf3d_lockout_v1',
+    };
+
+    const STOPWORDS = new Set([
+      'কী', 'কি', 'এবং', 'ও', 'বা', 'যে', 'যা', 'যেটি', 'যার', 'তাই', 'তবে', 'কিন্তু',
+      'আছে', 'ছিল', 'হয়', 'হয়েছে', 'করা', 'করে', 'জন্য', 'থেকে', 'দিয়ে', 'নিয়ে', 'মধ্যে',
+      'উপর', 'সব', 'একটি', 'এই', 'ওই', 'কোন', 'কোনো', 'আমি', 'তুমি', 'আপনি', 'তার',
+      'আমার', 'তোমার', 'আপনার', 'দিতে', 'পারেন', 'পারো', 'পারি', 'বন্ধু', 'বলো', 'বলুন',
+      'the', 'is', 'are', 'was', 'were', 'a', 'an', 'and', 'or', 'to', 'of', 'in', 'on',
+      'for', 'with', 'as', 'at', 'by', 'from', 'that', 'this', 'it', 'be', 'have', 'has'
+    ]);
+
+    const appState = {
+      unlocked: false,
+      activeTab: 'chat',
+      memories: [],
+      chats: [],
+      prefs: {
+        autoInternet: true,
+        speakReplies: true,
+        voiceLang: 'bn-BD',
+      },
+      lockout: {
+        failedAttempts: 0,
+        lockedUntil: 0,
+      },
+      lockoutTimer: null,
+      recognition: null,
+      isListening: false,
+      voiceDestination: 'chat', // 'chat' | 'teach' | 'build'
+    };
+
+    function readJSON(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v ? JSON.parse(v) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeJSON(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        console.error('LocalStorage write failed:', e);
+      }
+    }
+
+    function escapeHTML(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatTime(iso) {
+      try {
+        return new Date(iso).toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+      } catch {
+        return '';
+      }
+    }
+
+    function showDialog({ title = 'বার্তা', message = '', confirm = false }) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('customDialog');
+        document.getElementById('dialogTitle').textContent = title;
+        document.getElementById('dialogBody').textContent = message;
+        const cancelBtn = document.getElementById('dialogCancel');
+        const okBtn = document.getElementById('dialogConfirm');
+        cancelBtn.classList.toggle('hidden', !confirm);
+        modal.classList.remove('hidden');
+
+        const done = (ans) => {
+          modal.classList.add('hidden');
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
+          resolve(ans);
+        };
+        const onOk = () => done(true);
+        const onCancel = () => done(false);
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+      });
+    }
+
+    function randomSaltHex(len = 16) {
+      const buf = new Uint8Array(len);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(buf);
+      } else {
+        for (let i = 0; i < len; i++) buf[i] = Math.floor(Math.random() * 256);
+      }
+      return Array.from(buf).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function sha256Salted(password, saltHex) {
+      const text = `${saltHex}:${password}`;
+      if (window.crypto && window.crypto.subtle) {
+        const data = new TextEncoder().encode(text);
+        const digest = await window.crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Pure JS SHA-256 fallback (file:// বা HTTP কনটেক্সটের জন্য)
+      return fallbackSha256(text);
+    }
+
+    function fallbackSha256(ascii) {
+      function rightRotate(v, a) { return (v >>> a) | (v << (32 - a)); }
+      const maxWord = Math.pow(2, 32);
+      let result = '';
+      const words = [];
+      const asciiBitLength = ascii.length * 8;
+      const hash = fallbackSha256.h = fallbackSha256.h || [];
+      const k = fallbackSha256.k = fallbackSha256.k || [];
+      let primeCounter = k.length;
+      const isComposite = {};
+      for (let cand = 2; primeCounter < 64; cand++) {
+        if (!isComposite[cand]) {
+          for (let i = 0; i < 313; i += cand) isComposite[i] = cand;
+          hash[primeCounter] = (Math.pow(cand, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (Math.pow(cand, 1 / 3) * maxWord) | 0;
+        }
+      }
+      ascii += '\x80';
+      while (ascii.length % 64 - 56) ascii += '\x00';
+      for (let i = 0; i < ascii.length; i++) {
+        const j = ascii.charCodeAt(i);
+        words[i >> 2] |= j << ((3 - i) % 4) * 8;
+      }
+      words[words.length] = ((asciiBitLength / maxWord) | 0);
+      words[words.length] = asciiBitLength;
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, j += 16);
+        const oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 = hash[7]
+            + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+            + ((e & hash[5]) ^ ((~e) & hash[6]))
+            + k[i]
+            + (w[i] = (i < 16) ? w[i] : (
+              w[i - 16]
+              + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+              + w[i - 7]
+              + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+            ) | 0);
+          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+            + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash.unshift((temp1 + temp2) | 0);
+          hash[4] = (hash[4] + temp1) | 0;
+          hash.pop();
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += ((b < 16) ? '0' : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    /**
+     * ============================================================================
+     * ৪. লোকাল জেনারেটিভ বিল্ডার ব্রেইন ("বানাও:" / "তৈরি করো:" — সম্পূর্ণ অফলাইনেও কাজ করে)
+     * ============================================================================
+     */
+    const LocalGenerativeBrain = {
+      detectCategory(prompt, explicitCategory = 'auto') {
+        if (explicitCategory && explicitCategory !== 'auto') return explicitCategory;
+        const p = prompt.toLowerCase();
+        if (/(পাইথন|python|\.py|স্ক্রিপ্ট|script)/i.test(p)) return 'python';
+        if (/(ক্যালকুলেটর|calculator|ওয়েব|html|css|javascript|js|বাটন|ফর্ম|গেম|টু-ডু|todo|অ্যাপ|app)/i.test(p)) return 'html';
+        if (/(প্ল্যান|plan|রুটিন|routine|চেকলিস্ট|checklist|শিডিউল|তালিকা|প্রস্তুতি)/i.test(p)) return 'plan';
+        return 'note';
+      },
+
+      generate(prompt, explicitCategory = 'auto') {
+        const cleanPrompt = prompt.trim();
+        const cat = this.detectCategory(cleanPrompt, explicitCategory);
+
+        if (cat === 'html') {
+          const isCalc = /(ক্যালকুলেটর|calculator|হিসাব)/i.test(cleanPrompt);
+          if (isCalc) {
+            return {
+              category: 'HTML/JS অ্যাপ কোড',
+              title: 'স্মার্ট মোবাইল ক্যালকুলেটর (HTML)',
+              summary: 'আপনার জন্য সম্পূর্ণ কার্যকর একটি মোবাইল ক্যালকুলেটর কোড বানিয়েছি ও মেমোরিতে সেভ করেছি।',
+              code: `<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>স্মার্ট ক্যালকুলেটর</title>
+  <style>
+    body { font-family: sans-serif; background: #0f172a; color: #fff; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+    .calc { background: #1e293b; padding: 20px; border-radius: 20px; width: 280px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+    input { width: 100%; height: 50px; font-size: 24px; text-align: right; margin-bottom: 12px; border-radius: 12px; border: none; padding: 0 10px; box-sizing: border-box; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    button { padding: 16px; font-size: 18px; border: none; border-radius: 12px; background: #334155; color: #fff; cursor: pointer; }
+    button.op { background: #06b6d4; color: #0f172a; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="calc">
+    <input id="disp" readonly placeholder="0" />
+    <div class="grid">
+      <button onclick="add('7')">7</button><button onclick="add('8')">8</button><button onclick="add('9')">9</button><button class="op" onclick="add('/')">÷</button>
+      <button onclick="add('4')">4</button><button onclick="add('5')">5</button><button onclick="add('6')">6</button><button class="op" onclick="add('*')">×</button>
+      <button onclick="add('1')">1</button><button onclick="add('2')">2</button><button onclick="add('3')">3</button><button class="op" onclick="add('-')">−</button>
+      <button onclick="clr()">C</button><button onclick="add('0')">0</button><button class="op" onclick="eq()">=</button><button class="op" onclick="add('+')">+</button>
+    </div>
+  </div>
+  <script>
+    const d = document.getElementById('disp');
+    const add = v => d.value += v;
+    const clr = () => d.value = '';
+    const eq = () => { try { d.value = Function('return ' + d.value)(); } catch { d.value = 'Error'; } };
+  <\/script>
+</body>
+</html>`
+            };
+          }
+
+          return {
+            category: 'HTML/JS অ্যাপ কোড',
+            title: `কাস্টম ওয়েব অ্যাপ: ${cleanPrompt.slice(0, 32)}`,
+            summary: `"${cleanPrompt}"-এর জন্য একটি রেসপন্সিভ ওয়েব টেমপ্লেট তৈরি করেছি ও মেমোরিতে সেভ করেছি।`,
+            code: `<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHTML(cleanPrompt)}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #090d16; color: #f8fafc; padding: 20px; }
+    .card { max-width: 420px; margin: auto; background: #131c31; padding: 20px; border-radius: 18px; border: 1px solid #22d3ee44; }
+    input, button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 12px; border: none; box-sizing: border-box; }
+    input { background: #090d16; color: #fff; border: 1px solid #334155; }
+    button { background: #22d3ee; color: #090d16; font-weight: bold; cursor: pointer; }
+    li { background: #1e293b; padding: 10px; border-radius: 10px; margin-top: 8px; list-style: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>${escapeHTML(cleanPrompt)}</h2>
+    <input id="itemInput" placeholder="নতুন আইটেম লিখুন..." />
+    <button onclick="addItem()">যোগ করুন</button>
+    <ul id="list" style="padding:0;"></ul>
+  </div>
+  <script>
+    function addItem() {
+      const inp = document.getElementById('itemInput');
+      if (!inp.value.trim()) return;
+      const li = document.createElement('li');
+      li.textContent = inp.value.trim();
+      document.getElementById('list').appendChild(li);
+      inp.value = '';
+    }
+  <\/script>
+</body>
+</html>`
+          };
+        }
+
+        if (cat === 'python') {
+          return {
+            category: 'Python কোড',
+            title: `পাইথন স্ক্রিপ্ট: ${cleanPrompt.slice(0, 32)}`,
+            summary: `"${cleanPrompt}"-এর জন্য অফলাইন-রেডি পাইথন কোড তৈরি করেছি।`,
+            code: `# ${cleanPrompt}
+import random
+import string
+from datetime import datetime
+
+def run_task(user_topic: str):
+    print(f"[{datetime.now().strftime('%H:%M:%S')}] শুরু হচ্ছে: {user_topic}")
+    chars = string.ascii_letters + string.digits + "!@#$%"
+    secret = "".join(random.choice(chars) for _ in range(12))
+    print("তৈরি হওয়া ফলাফল:", secret)
+
+if __name__ == "__main__":
+    run_task("${cleanPrompt.replace(/"/g, "'")}")`
+          };
+        }
+
+        if (cat === 'plan') {
+          return {
+            category: 'স্মার্ট প্ল্যান ও চেকলিস্ট',
+            title: `অ্যাকশন প্ল্যান: ${cleanPrompt.slice(0, 34)}`,
+            summary: `"${cleanPrompt}"-এর জন্য ধাপে ধাপে একটি কার্যকর প্ল্যান বানিয়ে মেমোরিতে সংরক্ষণ করেছি।`,
+            code: `📋 বিষয়: ${cleanPrompt}
+━━━━━━━━━━━━━━━━━━━━━━
+✅ ধাপ ১ (সকাল / শুরু): মূল লক্ষ্য নির্ধারণ ও প্রয়োজনীয় তথ্য সংগ্রহ (৩০ মিনিট)
+✅ ধাপ ২ (দুপুর / অনুশীলন): সবচেয়ে গুরুত্বপূর্ণ কাজটি মনোযোগ দিয়ে সম্পন্ন করা (১ ঘণ্টা)
+✅ ধাপ ৩ (বিকেল / রিভিশন): যা শিখলেন বা বানালেন তা যাচাই ও নোট করা (৩০ মিনিট)
+✅ ধাপ ৪ (রাত / সারসংক্ষেপ): আগামীকালের জন্য ৩টি অগ্রাধিকার ঠিক করে রাখা`
+          };
+        }
+
+        // Default: গোছানো বাংলা নোট
+        return {
+          category: 'স্মার্ট বাংলা নোট',
+          title: `নোট: ${cleanPrompt.slice(0, 36)}`,
+          summary: `"${cleanPrompt}" বিষয়ে একটি গোছানো নোট তৈরি করে আপনার লোকাল মেমোরিতে সেভ করেছি।`,
+          code: `📝 শিরোনাম: ${cleanPrompt}
+• মূল ধারণা: এই বিষয়টি ধাপে ধাপে অনুশীলন করলে দ্রুত আয়ত্ত করা সম্ভব।
+• করণীয়: প্রতিদিন অন্তত ২০ মিনিট সময় দিয়ে মূল পয়েন্টগুলো ঝালাই করুন।
+• সংরক্ষণের সময়: ${new Date().toLocaleString('bn-BD')}`
+        };
+      }
+    };
+
+    /**
+     * ============================================================================
+     * ৫. TF-IDF মেমোরি সার্চ ও অনলাইন উইকিপিডিয়া/DuckDuckGo লার্নিং ইঞ্জিন
+     * ============================================================================
+     */
+    function tokenize(text) {
+      if (!text) return [];
+      const words = text.toLowerCase().match(/[\u0980-\u09FFa-z0-9_]+/g) || [];
+      const valid = words.filter((w) => w.length > 1);
+      const filtered = valid.filter((w) => !STOPWORDS.has(w));
+      return filtered.length ? filtered : valid;
+    }
+
+    function termFreq(tokens) {
+      const tf = {};
+      for (const t of tokens) tf[t] = (tf[t] || 0) + 1;
+      return tf;
+    }
+
+    function searchLocalMemories(query, topK = 2) {
+      if (!appState.memories.length) return [];
+      const qTokens = tokenize(query);
+      const qTF = termFreq(qTokens);
+
+      const docsTF = appState.memories.map((m) => termFreq(tokenize(`${m.topic} ${m.content}`)));
+      const n = docsTF.length;
+      const df = {};
+      for (const d of docsTF) {
+        for (const term of Object.keys(d)) df[term] = (df[term] || 0) + 1;
+      }
+      const idf = {};
+      for (const [term, freq] of Object.entries(df)) {
+        idf[term] = Math.log((1 + n) / (1 + freq)) + 1.0;
+      }
+
+      const toVec = (tf) => {
+        const entries = Object.entries(tf);
+        if (!entries.length) return {};
+        const maxC = Math.max(...entries.map(([, c]) => c));
+        const v = {};
+        for (const [term, c] of entries) {
+          if (idf[term] !== undefined) v[term] = (0.5 + 0.5 * (c / maxC)) * idf[term];
+        }
+        return v;
+      };
+
+      const qVec = toVec(qTF);
+      const qLow = query.toLowerCase().trim();
+      const results = [];
+
+      appState.memories.forEach((mem, i) => {
+        const dVec = toVec(docsTF[i]);
+        let dot = 0, normQ = 0, normD = 0;
+        for (const k of Object.keys(qVec)) {
+          normQ += qVec[k] * qVec[k];
+          if (dVec[k]) dot += qVec[k] * dVec[k];
+        }
+        for (const k of Object.keys(dVec)) normD += dVec[k] * dVec[k];
+        let score = (normQ && normD) ? dot / (Math.sqrt(normQ) * Math.sqrt(normD)) : 0;
+
+        const cLow = mem.content.toLowerCase();
+        const tLow = mem.topic.toLowerCase();
+        if (qLow.length >= 3 && (cLow.includes(qLow) || tLow.includes(qLow))) score += 0.25;
+
+        if (qTokens.length) {
+          const uniq = [...new Set(qTokens)];
+          const hits = uniq.filter((w) => cLow.includes(w) || tLow.includes(w)).length;
+          score += 0.18 * (hits / uniq.length);
+        }
+
+        if (score > 0.05) {
+          results.push({ memory: mem, score: Math.min(score, 1) });
+        }
+      });
+
+      results.sort((a, b) => b.score - a.score);
+      return results.slice(0, topK);
+    }
+
+    async function searchOnlineAndLearn(query) {
+      if (!navigator.onLine) return null;
+      const cleanQ = query
+        .replace(/^(কী|কি|কে|কোথায়|কখন|কেন|সম্পর্কে বলো|what is|who is|tell me about)\s+/i, '')
+        .replace(/[?？]+$/g, '')
+        .trim() || query.trim();
+      const encoded = encodeURIComponent(cleanQ);
+
+      // ১. বাংলা Wikipedia API
+      try {
+        const rBn = await fetch(`https://bn.wikipedia.org/api/rest_v1/page/summary/${encoded}`);
+        if (rBn.ok) {
+          const dBn = await rBn.json();
+          if (dBn.extract && dBn.extract.trim()) {
+            const text = dBn.extract.trim();
+            saveMemory(dBn.title || cleanQ, text, 'বাংলা উইকিপিডিয়া');
+            return { text, source: 'বাংলা উইকিপিডিয়া' };
+          }
+        }
+      } catch {}
+
+      // ২. ইংরেজি Wikipedia API
+      try {
+        const rEn = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encoded}`);
+        if (rEn.ok) {
+          const dEn = await rEn.json();
+          if (dEn.extract && dEn.extract.trim()) {
+            const text = dEn.extract.trim();
+            saveMemory(dEn.title || cleanQ, text, 'English Wikipedia');
+            return { text, source: 'English Wikipedia' };
+          }
+        }
+      } catch {}
+
+      // ৩. DuckDuckGo Instant Answer API
+      try {
+        const rDdg = await fetch(`https://api.duckduckgo.com/?q=${encoded}&format=json&no_html=1&skip_disambig=1`);
+        if (rDdg.ok) {
+          const dDdg = await rDdg.json();
+          const ans = (dDdg.AbstractText || dDdg.RelatedTopics?.[0]?.Text || '').trim();
+          if (ans) {
+            saveMemory(dDdg.Heading || cleanQ, ans, 'DuckDuckGo ওয়েব');
+            return { text: ans, source: 'DuckDuckGo ওয়েব' };
+          }
+        }
+      } catch {}
+
+      return null;
+    }
+
+    /**
+     * ============================================================================
+     * ৬. মেমোরি ও চ্যাট ম্যানেজমেন্ট + ভয়েস ইনপুট/আউটপুট
+     * ============================================================================
+     */
+    function saveMemory(topic, content, source = 'লোকাল মেমোরি', codeBlock = '') {
+      const item = {
+        id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        topic: (topic || 'সাধারণ').trim(),
+        content: (content || '').trim(),
+        codeBlock: codeBlock || '',
+        source,
+        createdAt: new Date().toISOString(),
+      };
+      appState.memories.unshift(item);
+      writeJSON(KEYS.MEMORIES, appState.memories);
+      updateMemoryCounters();
+      renderVault();
+      return item;
+    }
+
+    function updateMemoryCounters() {
+      const count = appState.memories.length;
+      document.getElementById('memoryPillCount').textContent = `মেমোরি: ${count}টি`;
+      document.getElementById('vaultStatsText').textContent = `মোট ${count}টি তথ্য ও ক্রিয়েশন সংরক্ষিত`;
+      if (appState.unlocked) {
+        document.getElementById('headerStatusSub').textContent = `মেমোরি: ${count}টি • সিকিওর সক্রিয়`;
+      }
+    }
+
+    function addChatMessage(userText, botText, meta = {}) {
+      const msg = {
+        id: `c_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        userText,
+        botText,
+        codeBlock: meta.codeBlock || '',
+        source: meta.source || 'মেমোরি ফ্রেন্ড',
+        createdAt: new Date().toISOString(),
+      };
+      appState.chats.push(msg);
+      writeJSON(KEYS.CHATS, appState.chats);
+      renderChatFeed();
+      scrollChatBottom();
+    }
+
+    async function processUserQuery(rawText, explicitBuildCat = null) {
+      const text = (rawText || '').trim();
+      if (!text) return;
+
+      // ১. শেখানোর কমান্ড ("শিখাও: ..." বা "মনে রাখো: ...")
+      if (/^(শিখাও|মনে রাখো|learn|remember)\s*[:ঃ]/i.test(text)) {
+        const body = text.replace(/^(শিখাও|মনে রাখো|learn|remember)\s*[:ঃ]/i, '').trim();
+        let topic = 'ব্যক্তিগত নোট';
+        let content = body;
+        if (body.includes('|')) {
+          const [t, ...rest] = body.split('|');
+          topic = t.trim() || 'ব্যক্তিগত নোট';
+          content = rest.join('|').trim();
+        }
+        if (!content) {
+          addChatMessage(text, 'বন্ধু, শেখাতে চাইলে লিখুন: "শিখাও: বিষয় | তথ্য"', { source: 'নির্দেশনা' });
+          return;
+        }
+        const saved = saveMemory(topic, content, 'ভয়েস/চ্যাট লার্নিং');
+        const reply = `শিখে নিলাম বন্ধু! "${saved.topic}" বিষয়ে এই তথ্যটি আমার মেমোরিতে স্থায়ীভাবে জমা রাখলাম।`;
+        addChatMessage(text, reply, { source: 'লোকাল মেমোরিতে সেভ' });
+        speakBengali(reply);
+        return;
+      }
+
+      // ২. কিছু বানানোর কমান্ড ("বানাও: ..." বা "তৈরি করো: ..." বা মোডাল থেকে)
+      const isBuildCmd = explicitBuildCat !== null || /^(বানাও|তৈরি করো|কোড লেখো|প্ল্যান বানাও|build|create)\s*[:ঃ]?/i.test(text);
+      if (isBuildCmd) {
+        Brain3DEngine.setState('thinking', 'ব্রেইন দিয়ে বানাচ্ছি...');
+        const cleanPrompt = text.replace(/^(বানাও|তৈরি করো|কোড লেখো|প্ল্যান বানাও|build|create)\s*[:ঃ]?/i, '').trim() || text;
+        const built = LocalGenerativeBrain.generate(cleanPrompt, explicitBuildCat || 'auto');
+        saveMemory(built.title, `${built.summary}\n\n${built.code}`, built.category, built.code);
+        addChatMessage(text, built.summary, {
+          source: `${built.category} • অফলাইন জেনারেটর`,
+          codeBlock: built.code,
+        });
+        speakBengali(built.summary);
+        return;
+      }
+
+      // ৩. লোকাল মেমোরিতে TF-IDF সার্চ
+      Brain3DEngine.setState('thinking', 'মেমোরি খুঁজছি...');
+      const localHits = searchLocalMemories(text, 2);
+      if (localHits.length > 0) {
+        const top = localHits[0];
+        const replyText = localHits.length === 1
+          ? `বন্ধু, আমার মেমোরি থেকে পেয়েছি:\n[${top.memory.topic}] ${top.memory.content}`
+          : localHits.map((h, i) => `${i + 1}. [${h.memory.topic}] ${h.memory.content}`).join('\n\n');
+        addChatMessage(text, replyText, {
+          source: `লোকাল মেমোরি (${Math.round(top.score * 100)}% মিল)`,
+          codeBlock: top.memory.codeBlock || '',
+        });
+        speakBengali(top.memory.content);
+        return;
+      }
+
+      // ৪. অনলাইন থাকলে ইন্টারনেট থেকে খুঁজে শেখা
+      if (appState.prefs.autoInternet && navigator.onLine) {
+        Brain3DEngine.setState('thinking', 'অনলাইন থেকে শিখছি...');
+        const webHit = await searchOnlineAndLearn(text);
+        if (webHit) {
+          const reply = `আগে এটি আমার মেমোরিতে ছিল না। অনলাইন থেকে শিখে মেমোরিতে সেভ করলাম:\n${webHit.text}`;
+          addChatMessage(text, reply, { source: `${webHit.source} • সেভ হয়েছে` });
+          speakBengali(webHit.text);
+          return;
+        }
+      }
+
+      // ৫. অফলাইন বা কোনো ফলাফল না পাওয়া গেলে
+      Brain3DEngine.setState('idle', 'প্রস্তুত আছি বন্ধু • ঘুরিয়ে দেখুন');
+      const noResultMsg = navigator.onLine
+        ? 'বন্ধু, এই তথ্যটি এখনো আমার মেমোরিতে নেই। নিচের "💡 শিখাও" বাটনে চাপ দিয়ে আমাকে শিখিয়ে দিন, অথবা "🛠️ বানাও" দিয়ে নতুন কিছু তৈরি করুন।'
+        : 'বন্ধু, আপনি এখন অফলাইনে আছেন এবং এই তথ্যটি লোকাল মেমোরিতে নেই। "💡 শিখাও" দিয়ে নতুন তথ্য জমা রাখতে পারেন অথবা "🛠️ বানাও" দিয়ে অফলাইনে কোড ও প্ল্যান বানাতে পারেন।';
+      addChatMessage(text, noResultMsg, { source: navigator.onLine ? 'মেমোরি ফ্রেন্ড' : 'অফলাইন মোড' });
+      speakBengali(noResultMsg);
+    }
+
+    /**
+     * ওয়েব স্পিচ ভয়েস ইনপুট (STT) ও ভয়েস আউটপুট (TTS)
+     */
+    function speakBengali(text) {
+      if (!appState.prefs.speakReplies || !text || !('speechSynthesis' in window)) {
+        Brain3DEngine.setState('idle', 'প্রস্তুত আছি বন্ধু • ঘুরিয়ে দেখুন');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const clean = text.replace(/[`#*•_]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 420);
+        if (!clean) return;
+
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = /[\u0980-\u09FF]/.test(clean) ? 'bn-BD' : 'en-US';
+        utter.rate = 1.0;
+
+        const voices = window.speechSynthesis.getVoices();
+        const prefix = utter.lang.split('-')[0];
+        const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
+        if (match) utter.voice = match;
+
+        utter.onstart = () => {
+          Brain3DEngine.setState('speaking', 'উত্তর বলছি...');
+        };
+        utter.onend = () => {
+          Brain3DEngine.setState('idle', 'প্রস্তুত আছি বন্ধু • ঘুরিয়ে দেখুন');
+        };
+        utter.onerror = () => {
+          Brain3DEngine.setState('idle', 'প্রস্তুত আছি বন্ধু • ঘুরিয়ে দেখুন');
+        };
+        window.speechSynthesis.speak(utter);
+      } catch {
+        Brain3DEngine.setState('idle', 'প্রস্তুত আছি বন্ধু • ঘুরিয়ে দেখুন');
+      }
+    }
+
+    function stopTTS() {
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+      Brain3DEngine.setState('idle', 'প্রস্তুত আছি বন্ধু • ঘুরিয়ে দেখুন');
+    }
+
+    function startListening(destination = 'chat') {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showDialog({
+          title: 'ভয়েস ইনপুট সমর্থিত নয়',
+          message: 'এই ব্রাউজারে SpeechRecognition চালু নেই। Chrome বা Android WebView ব্যবহার করলে ভয়েস ইনপুট সরাসরি কাজ করবে।',
+        });
+        return;
+      }
+
+      if (appState.isListening) {
+        stopListening();
+        return;
+      }
+
+      stopTTS();
+      appState.voiceDestination = destination;
+
+      try {
+        const rec = new SR();
+        rec.lang = appState.prefs.voiceLang || 'bn-BD';
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+
+        rec.onstart = () => {
+          appState.isListening = true;
+          document.getElementById('btnMicMain').classList.add('mic-active', 'bg-rose-500/25', 'text-rose-300', 'border-rose-400');
+          document.getElementById('liveVoiceText').textContent = `শুনছি (${rec.lang})... যা বলবেন মনে রাখব`;
+          document.getElementById('liveVoiceBar').classList.remove('hidden');
+          Brain3DEngine.setState('listening', 'আপনার কথা শুনছি...');
+        };
+
+        rec.onresult = (ev) => {
+          let transcript = '';
+          let isFinal = false;
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            transcript += ev.results[i][0].transcript;
+            if (ev.results[i].isFinal) isFinal = true;
+          }
+          transcript = transcript.trim();
+          if (!transcript) return;
+
+          document.getElementById('liveVoiceText').textContent = `শুনেছি: "${transcript}"`;
+
+          if (appState.voiceDestination === 'teach') {
+            document.getElementById('teachContent').value = transcript;
+          } else if (appState.voiceDestination === 'build') {
+            document.getElementById('buildPrompt').value = transcript;
+          } else {
+            document.getElementById('chatInput').value = transcript;
+            if (isFinal) {
+              stopListening();
+              document.getElementById('chatInput').value = '';
+              processUserQuery(transcript);
+            }
+          }
+        };
+
+        rec.onerror = (ev) => {
+          stopListening();
+          const msg = ev.error === 'not-allowed'
+            ? 'মাইক্রোফোনের অনুমতি দেওয়া হয়নি। ব্রাউজার সেটিংস থেকে মাইক্রোফোন অনুমতি দিন।'
+            : 'কথা স্পষ্ট শোনা যায়নি, আবার মাইক বাটনে চাপ দিয়ে বলুন।';
+          showDialog({ title: 'ভয়েস বার্তা', message: msg });
+        };
+
+        rec.onend = () => {
+          stopListening();
+        };
+
+        appState.recognition = rec;
+        rec.start();
+      } catch {
+        stopListening();
+      }
+    }
+
+    function stopListening() {
+      appState.isListening = false;
+      document.getElementById('btnMicMain').classList.remove('mic-active', 'bg-rose-500/25', 'text-rose-300', 'border-rose-400');
+      document.getElementById('liveVoiceBar').classList.add('hidden');
+      Brain3DEngine.setState('idle', 'প্রস্তুত আছি বন্ধু • ঘুরিয়ে দেখুন');
+      if (appState.recognition) {
+        try { appState.recognition.stop(); } catch {}
+        appState.recognition = null;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * ৭. পাসওয়ার্ড লক / আনলক ও ইউআই রেন্ডারিং
+     * ============================================================================
+     */
+    function isLockedOut() {
+      return appState.lockout.lockedUntil && Date.now() < appState.lockout.lockedUntil;
+    }
+
+    function updateLockScreen() {
+      const auth = readJSON(KEYS.AUTH, null);
+      const isFirstTime = !auth || !auth.salt || !auth.hash;
+      const errEl = document.getElementById('authErrorMsg');
+      errEl.classList.add('hidden');
+      document.getElementById('passInput').value = '';
+      document.getElementById('confirmPassInput').value = '';
+
+      if (isFirstTime) {
+        document.getElementById('lockHeading').textContent = 'নতুন পাসওয়ার্ড সেট করুন';
+        document.getElementById('lockSubtext').textContent = 'আপনার থ্রিডি মেমোরি ফ্রেন্ডকে সুরক্ষিত রাখতে কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।';
+        document.getElementById('confirmPassGroup').classList.remove('hidden');
+        document.getElementById('authSubmitBtn').textContent = 'পাসওয়ার্ড সেভ করে শুরু করুন';
+        document.getElementById('lockFooterRow').classList.add('hidden');
+        document.getElementById('lockoutBox').classList.add('hidden');
+        document.getElementById('authForm').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('lockHeading').textContent = 'মেমোরি ফ্রেন্ড লক করা আছে';
+      document.getElementById('lockSubtext').textContent = 'আপনার সব মেমোরি ও ব্রেইন চালু করতে পাসওয়ার্ড দিন।';
+      document.getElementById('confirmPassGroup').classList.add('hidden');
+      document.getElementById('authSubmitBtn').textContent = 'আনলক করুন';
+      document.getElementById('lockFooterRow').classList.remove('hidden');
+      document.getElementById('attemptsStatusText').textContent = `বাকি চেষ্টা: ${Math.max(0, 3 - appState.lockout.failedAttempts)} বার`;
+
+      if (isLockedOut()) {
+        document.getElementById('authForm').classList.add('hidden');
+        document.getElementById('lockoutBox').classList.remove('hidden');
+        runLockoutTimer();
+      } else {
+        document.getElementById('authForm').classList.remove('hidden');
+        document.getElementById('lockoutBox').classList.add('hidden');
+      }
+    }
+
+    function runLockoutTimer() {
+      if (appState.lockoutTimer) clearInterval(appState.lockoutTimer);
+      const tick = () => {
+        const leftMs = appState.lockout.lockedUntil - Date.now();
+        if (leftMs <= 0) {
+          clearInterval(appState.lockoutTimer);
+          appState.lockout = { failedAttempts: 0, lockedUntil: 0 };
+          writeJSON(KEYS.LOCKOUT, appState.lockout);
+          updateLockScreen();
+          return;
+        }
+        document.getElementById('lockoutCountdownText').textContent =
+          `নিরাপত্তার স্বার্থে লক করা হয়েছে। ${Math.ceil(leftMs / 1000)} সেকেন্ড পর আবার চেষ্টা করুন।`;
+      };
+      tick();
+      appState.lockoutTimer = setInterval(tick, 500);
+    }
+
+    async function handleAuthForm(e) {
+      e.preventDefault();
+      if (isLockedOut()) return;
+
+      const pass = document.getElementById('passInput').value.trim();
+      const errEl = document.getElementById('authErrorMsg');
+      const auth = readJSON(KEYS.AUTH, null);
+      const isFirstTime = !auth || !auth.salt || !auth.hash;
+
+      if (pass.length < 4) {
+        errEl.textContent = 'পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (isFirstTime) {
+        const confirmP = document.getElementById('confirmPassInput').value.trim();
+        if (pass !== confirmP) {
+          errEl.textContent = 'দুটি পাসওয়ার্ড মেলেনি। আবার একই পাসওয়ার্ড লিখুন।';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const salt = randomSaltHex(16);
+        const hash = await sha256Salted(pass, salt);
+        writeJSON(KEYS.AUTH, { salt, hash });
+        appState.lockout = { failedAttempts: 0, lockedUntil: 0 };
+        writeJSON(KEYS.LOCKOUT, appState.lockout);
+        unlockInterface();
+        return;
+      }
+
+      const checkHash = await sha256Salted(pass, auth.salt);
+      if (checkHash === auth.hash) {
+        appState.lockout = { failedAttempts: 0, lockedUntil: 0 };
+        writeJSON(KEYS.LOCKOUT, appState.lockout);
+        unlockInterface();
+      } else {
+        appState.lockout.failedAttempts += 1;
+        if (appState.lockout.failedAttempts >= 3) {
+          appState.lockout.lockedUntil = Date.now() + 30000;
+          writeJSON(KEYS.LOCKOUT, appState.lockout);
+          updateLockScreen();
+        } else {
+          writeJSON(KEYS.LOCKOUT, appState.lockout);
+          const rem = 3 - appState.lockout.failedAttempts;
+          errEl.textContent = `ভুল পাসওয়ার্ড! বাকি চেষ্টা ${rem} বার।`;
+          errEl.classList.remove('hidden');
+          document.getElementById('attemptsStatusText').textContent = `বাকি চেষ্টা: ${rem} বার`;
+        }
+      }
+    }
+
+    function unlockInterface() {
+      appState.unlocked = true;
+      document.getElementById('lockScreen').classList.add('hidden');
+      document.getElementById('mainInterface').classList.remove('hidden');
+      document.getElementById('btnToggleTTS').classList.remove('hidden');
+      const lockBtn = document.getElementById('btnLockApp');
+      lockBtn.classList.remove('hidden');
+      lockBtn.classList.add('flex');
+      updateMemoryCounters();
+      renderChatFeed();
+      renderVault();
+      syncSettingsUI();
+      scrollChatBottom();
+    }
+
+    function lockInterface() {
+      stopListening();
+      stopTTS();
+      appState.unlocked = false;
+      document.getElementById('mainInterface').classList.add('hidden');
+      document.getElementById('btnToggleTTS').classList.add('hidden');
+      const lockBtn = document.getElementById('btnLockApp');
+      lockBtn.classList.add('hidden');
+      lockBtn.classList.remove('flex');
+      document.getElementById('lockScreen').classList.remove('hidden');
+      document.getElementById('headerStatusSub').textContent = 'লক করা আছে • পাসওয়ার্ড দিন';
+      updateLockScreen();
+    }
+
+    function copyTextFallback(text, btnEl) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        if (btnEl) {
+          const orig = btnEl.textContent;
+          btnEl.textContent = 'কপি হয়েছে ✓';
+          setTimeout(() => { btnEl.textContent = orig; }, 1400);
+        }
+      } catch {}
+      document.body.removeChild(ta);
+    }
+
+    function renderChatFeed() {
+      const feed = document.getElementById('chatFeed');
+      if (!appState.chats.length) {
+        feed.innerHTML = `
+          <div class="glass-panel rounded-3xl p-4 text-center space-y-1.5">
+            <p class="text-sm font-bold text-cyan-200">হ্যালো বন্ধু! আমি তোমার থ্রিডি মেমোরি ফ্রেন্ড</p>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              আমাকে যা বলবে বা শেখাবে সব মনে রাখব। অফলাইনেও কোড ও প্ল্যান বানাতে পারি, আর অনলাইনে থাকলে ইন্টারনেট থেকেও শিখে নিই!
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      feed.innerHTML = appState.chats.map((c, idx) => `
+        <div class="space-y-2">
+          <div class="flex justify-end">
+            <div class="max-w-[84%] rounded-2xl rounded-tr-sm px-3.5 py-2.5 bg-gradient-to-r from-cyan-500 to-indigo-600 text-slate-950 font-medium shadow">
+              <p class="text-xs sm:text-sm leading-relaxed whitespace-pre-line">${escapeHTML(c.userText)}</p>
+              <p class="text-[10px] text-slate-900/75 text-right mt-1">${formatTime(c.createdAt)}</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-2">
+            <div class="w-7 h-7 rounded-xl bg-cyan-500/20 border border-cyan-400/35 text-cyan-300 flex items-center justify-center text-xs shrink-0 mt-0.5">
+              🧠
+            </div>
+            <div class="max-w-[88%] glass-panel rounded-2xl rounded-tl-sm px-3.5 py-2.5 space-y-2">
+              <p class="text-xs sm:text-sm text-slate-100 leading-relaxed whitespace-pre-line">${escapeHTML(c.botText)}</p>
+              ${c.codeBlock ? `
+                <div class="rounded-xl bg-slate-950/90 border border-cyan-500/25 overflow-hidden">
+                  <div class="px-2.5 py-1.5 bg-slate-900 flex items-center justify-between border-b border-slate-800">
+                    <span class="text-[10px] font-mono text-cyan-300">তৈরিকৃত আউটপুট / কোড</span>
+                    <button type="button" data-copy-chat="${idx}"
+                      class="px-2 py-0.5 rounded bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 text-[10px] font-bold">
+                      কপি করুন
+                    </button>
+                  </div>
+                  <pre class="p-2.5 text-[11px] font-mono text-emerald-300 overflow-x-auto max-h-48 leading-relaxed">${escapeHTML(c.codeBlock)}</pre>
+                </div>
+              ` : ''}
+              <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80 text-[10px]">
+                <span class="text-cyan-300 font-semibold">${escapeHTML(c.source)}</span>
+                <span class="text-slate-400">${formatTime(c.createdAt)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      feed.querySelectorAll('[data-copy-chat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = appState.chats[Number(btn.getAttribute('data-copy-chat'))];
+          if (item && item.codeBlock) copyTextFallback(item.codeBlock, btn);
+        });
+      });
+    }
+
+    function renderVault() {
+      const q = (document.getElementById('vaultSearchInput').value || '').trim().toLowerCase();
+      const list = document.getElementById('vaultList');
+      const items = q
+        ? appState.memories.filter((m) => m.topic.toLowerCase().includes(q) || m.content.toLowerCase().includes(q))
+        : appState.memories;
+
+      if (!items.length) {
+        list.innerHTML = `
+          <div class="glass-panel rounded-2xl p-5 text-center text-xs text-slate-400">
+            ${q ? 'খোঁজা অনুযায়ী কোনো মেমোরি পাওয়া যায়নি।' : 'এখনো কোনো মেমোরি জমা নেই। নিচের "💡 শিখাও" বাটনে চাপ দিন।'}
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = items.map((m) => `
+        <div class="glass-panel rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-[11px] font-bold truncate">
+              ${escapeHTML(m.topic)}
+            </span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${m.codeBlock ? `<button type="button" data-copy-mem="${escapeHTML(m.id)}" class="text-[10px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-200 font-bold">কপি</button>` : ''}
+              <button type="button" data-del-mem="${escapeHTML(m.id)}" class="text-[10px] px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 font-bold">মুছুন</button>
+            </div>
+          </div>
+          <p class="text-xs text-slate-200 leading-relaxed whitespace-pre-line line-clamp-5">${escapeHTML(m.content)}</p>
+          <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-800/80">
+            <span>সোর্স: ${escapeHTML(m.source)}</span>
+            <span>${formatTime(m.createdAt)}</span>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-copy-mem]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const found = appState.memories.find((x) => x.id === btn.getAttribute('data-copy-mem'));
+          if (found) copyTextFallback(found.codeBlock || found.content, btn);
+        });
+      });
+
+      list.querySelectorAll('[data-del-mem]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const ok = await showDialog({
+            title: 'মেমোরি মুছবেন?',
+            message: 'এই তথ্যটি লোকাল মেমোরি থেকে মুছে ফেলা হবে।',
+            confirm: true,
+          });
+          if (!ok) return;
+          const id = btn.getAttribute('data-del-mem');
+          appState.memories = appState.memories.filter((x) => x.id !== id);
+          writeJSON(KEYS.MEMORIES, appState.memories);
+          updateMemoryCounters();
+          renderVault();
+        });
+      });
+    }
+
+    function switchNavigation(tab) {
+      appState.activeTab = tab;
+      document.getElementById('viewChat').classList.toggle('hidden', tab !== 'chat');
+      document.getElementById('viewVault').classList.toggle('hidden', tab !== 'vault');
+      document.getElementById('viewSettings').classList.toggle('hidden', tab !== 'settings');
+      document.getElementById('composerBar').classList.toggle('hidden', tab !== 'chat');
+
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        const active = b.getAttribute('data-nav') === tab;
+        b.className = active
+          ? 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-cyan-500/15 text-cyan-300 font-bold text-[10px] transition'
+          : 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-300 hover:bg-slate-800/80 font-semibold text-[10px] transition';
+      });
+      if (tab === 'chat') scrollChatBottom();
+    }
+
+    function syncNetworkBadge() {
+      const online = navigator.onLine;
+      const badge = document.getElementById('networkBadge');
+      const dot = document.getElementById('networkDot');
+      const label = document.getElementById('networkLabel');
+      if (online) {
+        badge.className = 'px-2 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 bg-emerald-500/15 text-emerald-300 border border-emerald-400/30';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        label.textContent = 'অনলাইন';
+      } else {
+        badge.className = 'px-2 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 bg-amber-500/15 text-amber-300 border border-amber-400/30';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+        label.textContent = 'অফলাইন';
+      }
+    }
+
+    function syncSettingsUI() {
+      const ttsBtn = document.getElementById('btnToggleTTS');
+      ttsBtn.textContent = appState.prefs.speakReplies ? '🔊' : '🔇';
+
+      const webBtn = document.getElementById('btnToggleAutoWeb');
+      webBtn.textContent = appState.prefs.autoInternet ? 'চালু' : 'বন্ধ';
+      webBtn.className = appState.prefs.autoInternet
+        ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition'
+        : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-700 text-slate-300 transition';
+
+      const isEn = appState.prefs.voiceLang === 'en-US';
+      document.getElementById('btnSetLangBn').className = !isEn
+        ? 'py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition'
+        : 'py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 transition';
+      document.getElementById('btnSetLangEn').className = isEn
+        ? 'py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition'
+        : 'py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 transition';
+
+      const hasSR = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+      const hasTTS = 'speechSynthesis' in window;
+      document.getElementById('speechCapStatus').textContent =
+        `ভয়েস ইনপুট: ${hasSR ? 'সক্রিয় ✓' : 'সীমিত'} • ভয়েস উত্তর: ${hasTTS ? 'সক্রিয় ✓' : 'সীমিত'}`;
+    }
+
+    function scrollChatBottom() {
+      requestAnimationFrame(() => {
+        const sc = document.getElementById('contentScroll');
+        if (sc) sc.scrollTop = sc.scrollHeight;
+      });
+    }
+
+    function seedInitialMemory() {
+      const existing = readJSON(KEYS.MEMORIES, null);
+      if (Array.isArray(existing) && existing.length > 0) {
+        appState.memories = existing;
+        return;
+      }
+      appState.memories = [
+        {
+          id: 'seed_1',
+          topic: 'স্বাগতম ও সক্ষমতা',
+          content: 'আমি তোমার মোবাইল মেমোরি ফ্রেন্ড। আমি অফলাইন ও অনলাইন দুটোতেই কাজ করি, তোমার কথা শুনি, সব মনে রাখি এবং নতুন কোড বা প্ল্যান বানাতে পারি।',
+          codeBlock: '',
+          source: 'সিস্টেম ব্রেইন',
+          createdAt: new Date().toISOString(),
+        }
+      ];
+      writeJSON(KEYS.MEMORIES, appState.memories);
+    }
+
+    function bindEvents() {
+      document.getElementById('authForm').addEventListener('submit', handleAuthForm);
+      document.getElementById('btnLockApp').addEventListener('click', lockInterface);
+
+      const handlePassReset = async () => {
+        const ok = await showDialog({
+          title: 'পাসওয়ার্ড রিসেট',
+          message: 'আপনি কি বর্তমান পাসওয়ার্ড মুছে নতুন পাসওয়ার্ড সেট করতে চান? (আপনার মেমোরি ও কোড নিরাপদ থাকবে)',
+          confirm: true,
+        });
+        if (!ok) return;
+        localStorage.removeItem(KEYS.AUTH);
+        appState.lockout = { failedAttempts: 0, lockedUntil: 0 };
+        writeJSON(KEYS.LOCKOUT, appState.lockout);
+        if (appState.unlocked) lockInterface();
+        else updateLockScreen();
+      };
+      document.getElementById('btnResetPassword').addEventListener('click', handlePassReset);
+      document.getElementById('btnResetFromLockout').addEventListener('click', handlePassReset);
+
+      document.getElementById('btnToggleTTS').addEventListener('click', () => {
+        appState.prefs.speakReplies = !appState.prefs.speakReplies;
+        if (!appState.prefs.speakReplies) stopTTS();
+        writeJSON(KEYS.PREFS, appState.prefs);
+        syncSettingsUI();
+      });
+
+      document.getElementById('chatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('chatInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        inp.value = '';
+        processUserQuery(val);
+      });
+
+      document.querySelectorAll('.quick-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          processUserQuery(chip.getAttribute('data-quick'));
+        });
+      });
+
+      document.getElementById('btnMicMain').addEventListener('click', () => startListening('chat'));
+      document.getElementById('btnVoiceTeach').addEventListener('click', () => startListening('teach'));
+      document.getElementById('btnVoiceBuild').addEventListener('click', () => startListening('build'));
+      document.getElementById('btnAbortVoice').addEventListener('click', () => {
+        stopListening();
+        stopTTS();
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchNavigation(btn.getAttribute('data-nav')));
+      });
+
+      // শিখাও মডাল
+      const openTeach = () => {
+        document.getElementById('teachTopic').value = '';
+        document.getElementById('teachContent').value = '';
+        document.getElementById('teachAlert').classList.add('hidden');
+        document.getElementById('teachModal').classList.remove('hidden');
+      };
+      const closeTeach = () => {
+        if (appState.isListening && appState.voiceDestination === 'teach') stopListening();
+        document.getElementById('teachModal').classList.add('hidden');
+      };
+      document.getElementById('btnNavTeach').addEventListener('click', openTeach);
+      document.getElementById('btnVaultAddTeach').addEventListener('click', openTeach);
+      document.getElementById('btnCloseTeach').addEventListener('click', closeTeach);
+      document.getElementById('btnCancelTeach').addEventListener('click', closeTeach);
+
+      document.getElementById('teachForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const topic = document.getElementById('teachTopic').value.trim() || 'সাধারণ';
+        const content = document.getElementById('teachContent').value.trim();
+        const alertBox = document.getElementById('teachAlert');
+        if (!content) {
+          alertBox.textContent = 'শেখানোর জন্য তথ্য লিখুন বা মুখে বলুন।';
+          alertBox.className = 'text-xs px-3 py-2 rounded-xl bg-rose-950/70 text-rose-200 border border-rose-500/30';
+          alertBox.classList.remove('hidden');
+          return;
+        }
+        const saved = saveMemory(topic, content, 'শিখাও বাটন');
+        closeTeach();
+        switchNavigation('chat');
+        const msg = `নতুন তথ্য শিখে নিলাম বন্ধু! [${saved.topic}] মেমোরিতে সংরক্ষিত হয়েছে।`;
+        addChatMessage(`শিখাও: ${saved.topic} | ${saved.content}`, msg, { source: 'মেমোরি ভল্ট' });
+        speakBengali(msg);
+      });
+
+      // বানাও মডাল
+      const openBuild = () => {
+        document.getElementById('buildPrompt').value = '';
+        document.getElementById('buildModal').classList.remove('hidden');
+      };
+      const closeBuild = () => {
+        if (appState.isListening && appState.voiceDestination === 'build') stopListening();
+        document.getElementById('buildModal').classList.add('hidden');
+      };
+      document.getElementById('btnNavBuild').addEventListener('click', openBuild);
+      document.getElementById('btnCloseBuild').addEventListener('click', closeBuild);
+      document.getElementById('btnCancelBuild').addEventListener('click', closeBuild);
+
+      document.getElementById('buildForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cat = document.getElementById('buildCategory').value;
+        const prompt = document.getElementById('buildPrompt').value.trim();
+        if (!prompt) return;
+        closeBuild();
+        switchNavigation('chat');
+        processUserQuery(`বানাও: ${prompt}`, cat);
+      });
+
+      document.getElementById('vaultSearchInput').addEventListener('input', renderVault);
+
+      document.getElementById('btnExportBackup').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ memories: appState.memories, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'memory-friend-backup.json';
+        a.click();
+      });
+
+      document.getElementById('btnToggleAutoWeb').addEventListener('click', () => {
+        appState.prefs.autoInternet = !appState.prefs.autoInternet;
+        writeJSON(KEYS.PREFS, appState.prefs);
+        syncSettingsUI();
+      });
+
+      document.getElementById('btnSetLangBn').addEventListener('click', () => {
+        appState.prefs.voiceLang = 'bn-BD';
+        writeJSON(KEYS.PREFS, appState.prefs);
+        syncSettingsUI();
+      });
+
+      document.getElementById('btnSetLangEn').addEventListener('click', () => {
+        appState.prefs.voiceLang = 'en-US';
+        writeJSON(KEYS.PREFS, appState.prefs);
+        syncSettingsUI();
+      });
+
+      document.getElementById('updatePassForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const p1 = document.getElementById('newPassField').value.trim();
+        const p2 = document.getElementById('confirmNewPassField').value.trim();
+        const msgEl = document.getElementById('updatePassMsg');
+        msgEl.classList.remove('hidden');
+
+        if (p1.length < 4 || p1 !== p2) {
+          msgEl.textContent = 'পাসওয়ার্ড কমপক্ষে ৪ অক্ষর হতে হবে এবং দুটি মিলতে হবে।';
+          msgEl.className = 'text-xs px-3 py-1.5 rounded-xl bg-rose-950/70 text-rose-200 border border-rose-500/30';
+          return;
+        }
+        const salt = randomSaltHex(16);
+        const hash = await sha256Salted(p1, salt);
+        writeJSON(KEYS.AUTH, { salt, hash });
+        document.getElementById('newPassField').value = '';
+        document.getElementById('confirmNewPassField').value = '';
+        msgEl.textContent = 'পাসওয়ার্ড সফলভাবে আপডেট হয়েছে ✓';
+        msgEl.className = 'text-xs px-3 py-1.5 rounded-xl bg-emerald-950/70 text-emerald-200 border border-emerald-500/30';
+      });
+
+      document.getElementById('btnClearChatHistory').addEventListener('click', async () => {
+        const ok = await showDialog({ title: 'চ্যাট মুছবেন?', message: 'সব কথোপকথন মুছে যাবে, মেমোরি অক্ষত থাকবে।', confirm: true });
+        if (!ok) return;
+        appState.chats = [];
+        writeJSON(KEYS.CHATS, []);
+        renderChatFeed();
+      });
+
+      document.getElementById('btnFactoryReset').addEventListener('click', async () => {
+        const ok = await showDialog({ title: 'সব রিসেট করবেন?', message: 'পাসওয়ার্ড, সব মেমোরি ও চ্যাট স্থায়ীভাবে মুছে যাবে!', confirm: true });
+        if (!ok) return;
+        Object.values(KEYS).forEach((k) => localStorage.removeItem(k));
+        appState.memories = [];
+        appState.chats = [];
+        appState.lockout = { failedAttempts: 0, lockedUntil: 0 };
+        seedInitialMemory();
+        updateMemoryCounters();
+        lockInterface();
+      });
+
+      window.addEventListener('online', syncNetworkBadge);
+      window.addEventListener('offline', syncNetworkBadge);
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = syncSettingsUI;
+      }
+    }
+
+    function bootstrap() {
+      appState.prefs = { ...appState.prefs, ...readJSON(KEYS.PREFS, {}) };
+      appState.lockout = { ...appState.lockout, ...readJSON(KEYS.LOCKOUT, {}) };
+      appState.chats = readJSON(KEYS.CHATS, []);
+      seedInitialMemory();
+      updateMemoryCounters();
+      syncNetworkBadge();
+      Brain3DEngine.init(document.getElementById('brainCanvasContainer'));
+      bindEvents();
+      updateLockScreen();
+    }
+
+    window.addEventListener('DOMContentLoaded', bootstrap);
+  </script>
+</body>
+</html>
+```
